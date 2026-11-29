@@ -2,7 +2,7 @@
 # Copies the built exe into the devbox app store (~/downloadables/dual-audio).
 set -e
 cd "$(dirname "$0")"
-V=1.1.0
+V=1.1.1
 rm -f ~/downloadables/dual-audio/DualAudio-*-windows-x64.exe
 F=DualAudio-$V-windows-x64.exe
 D=~/downloadables/dual-audio

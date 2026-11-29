@@ -471,6 +471,7 @@ namespace DualAudio
         public MainForm(App app)
         {
             this.app = app;
+            filling = true; // building the sliders clamps their values; that must not count as the user's change
             Text = "Dual Audio";
             Icon = app.AppIcon;
             BackColor = Theme.Bg;

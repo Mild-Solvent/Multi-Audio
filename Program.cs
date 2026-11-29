@@ -1,7 +1,7 @@
 // Dual Audio: copies whatever plays on the Windows default output (e.g. Bluetooth headphones)
 // to a second output (e.g. wired headphones) so both play at once.
 // A small window shows it running (meters, devices, volumes, buffer); closing it keeps the
-// copy going in the tray. Left-click the tray icon toggles on/off, double-click opens the window.
+// copy going in the tray. Clicking the tray icon opens the window; its menu toggles on/off and quits.
 using System;
 using System.Drawing;
 using System.Drawing.Drawing2D;
@@ -206,8 +206,9 @@ namespace DualAudio
             var ico = typeof(App).Assembly.GetManifestResourceStream("app.ico");
             AppIcon = ico != null ? new Icon(ico) : SystemIcons.Application;
             tray = new NotifyIcon { Icon = AppIcon, Visible = true };
-            tray.MouseClick += (s, e) => { if (e.Button == MouseButtons.Left) Toggle(); };
-            tray.DoubleClick += (s, e) => ShowWindow();
+            // Left-click only opens the window: a toggle here fired twice on a double-click
+            // and switched the copy off by accident.
+            tray.MouseClick += (s, e) => { if (e.Button == MouseButtons.Left) ShowWindow(); };
             var menu = new ContextMenuStrip();
             menu.Items.Add("Open Dual Audio", null, (s, e) => ShowWindow());
             menu.Items.Add("Turn on / off", null, (s, e) => Toggle());

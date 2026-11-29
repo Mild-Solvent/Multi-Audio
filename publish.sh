@@ -2,7 +2,7 @@
 # Copies the built exe into the devbox app store (~/downloadables/dual-audio).
 set -e
 cd "$(dirname "$0")"
-V=1.1.1
+V=1.1.2
 rm -f ~/downloadables/dual-audio/DualAudio-*-windows-x64.exe
 F=DualAudio-$V-windows-x64.exe
 D=~/downloadables/dual-audio
@@ -19,7 +19,7 @@ cat > "$D/meta.json" <<EOF
   "version": "$V",
   "description": "Tray app for Windows. Plays whatever comes out of your default output (wired headphones) on a second output too (Bluetooth headphones). No admin, no drivers. Left-click the tray icon to turn it on or off, right-click to pick the second device or to start with Windows. If Windows says 'Windows protected your PC', click More info, then Run anyway. Bluetooth lags a little behind wired; that is Bluetooth itself.",
   "package": "sk.father.dualaudio",
-  "whatsNew": "A window: on/off button, live meters, both volumes, copy level, buffer, start options",
+  "whatsNew": "Clicking the tray icon opens the window instead of switching it off",
   "sha256": { "$F": "$H" }
 }
 EOF

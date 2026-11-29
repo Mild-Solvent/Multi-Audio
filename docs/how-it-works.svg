@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="330" viewBox="0 0 1200 330">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M0 0 L10 5 L0 10 z" fill="#5f6473"/>
+    </marker>
+    <linearGradient id="flow" x1="0" x2="1">
+      <stop offset="0" stop-color="#2b8aff"/>
+      <stop offset="1" stop-color="#3ddc84"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="330" rx="24" fill="#12141a"/>
+  <g font-family="Segoe UI, Helvetica, Arial, sans-serif">
+    <text x="40" y="52" font-size="15" fill="#8c93a3" letter-spacing="3" font-weight="700">HOW IT WORKS</text>
+
+    <!-- game -->
+    <rect x="40" y="110" width="200" height="110" rx="16" fill="#1c1f28" stroke="#30354200" />
+    <text x="140" y="158" text-anchor="middle" font-size="34">🎮</text>
+    <text x="140" y="196" text-anchor="middle" font-size="18" fill="#e4e7ee" font-weight="600">Your game</text>
+
+    <!-- default output -->
+    <rect x="320" y="110" width="240" height="110" rx="16" fill="#1c1f28" stroke="#2b8aff" stroke-width="2"/>
+    <text x="440" y="152" text-anchor="middle" font-size="18" fill="#e4e7ee" font-weight="600">Windows default</text>
+    <text x="440" y="178" text-anchor="middle" font-size="15" fill="#8c93a3">Bluetooth headphones</text>
+    <text x="440" y="202" text-anchor="middle" font-size="13" fill="#2b8aff">plays as normal</text>
+
+    <!-- dual audio -->
+    <rect x="640" y="96" width="240" height="138" rx="16" fill="#1c1f28" stroke="url(#flow)" stroke-width="3"/>
+    <text x="760" y="140" text-anchor="middle" font-size="20" fill="#e4e7ee" font-weight="700">Dual Audio</text>
+    <text x="760" y="166" text-anchor="middle" font-size="14" fill="#8c93a3">WASAPI loopback</text>
+    <text x="760" y="188" text-anchor="middle" font-size="14" fill="#8c93a3">100 ms cushion · resample</text>
+    <text x="760" y="210" text-anchor="middle" font-size="14" fill="#8c93a3">high priority</text>
+
+    <!-- second -->
+    <rect x="960" y="110" width="200" height="110" rx="16" fill="#1c1f28" stroke="#3ddc84" stroke-width="2"/>
+    <text x="1060" y="158" text-anchor="middle" font-size="18" fill="#e4e7ee" font-weight="600">Second output</text>
+    <text x="1060" y="184" text-anchor="middle" font-size="15" fill="#8c93a3">Wired headphones</text>
+
+    <g stroke="#5f6473" stroke-width="3" fill="none" marker-end="url(#arr)">
+      <path d="M240 165 H312"/>
+      <path d="M560 165 H632"/>
+      <path d="M880 165 H952"/>
+    </g>
+    <!-- moving sound dots -->
+    <g fill="#3ddc84">
+      <circle r="5" cy="165"><animate attributeName="cx" values="245;310" dur="1.2s" repeatCount="indefinite"/></circle>
+      <circle r="5" cy="165"><animate attributeName="cx" values="565;630" dur="1.2s" begin="0.4s" repeatCount="indefinite"/></circle>
+      <circle r="5" cy="165"><animate attributeName="cx" values="885;950" dur="1.2s" begin="0.8s" repeatCount="indefinite"/></circle>
+    </g>
+
+    <text x="600" y="290" text-anchor="middle" font-size="15" fill="#8c93a3">Nothing is installed into Windows: no driver, no virtual cable, no admin. Quit the app and everything is back to normal.</text>
+  </g>
+</svg>

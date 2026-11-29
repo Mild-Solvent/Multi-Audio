@@ -31,6 +31,11 @@ namespace DualAudio
             }
             // Games eat the CPU; audio copying must not wait behind them.
             try { System.Diagnostics.Process.GetCurrentProcess().PriorityClass = System.Diagnostics.ProcessPriorityClass.High; } catch { }
+            // Devices come and go while Windows switches outputs; a failed call must never
+            // pop a crash box. Log it and carry on (the watchdog restarts the copy).
+            Application.SetUnhandledExceptionMode(UnhandledExceptionMode.CatchException);
+            Application.ThreadException += (s, e) => Settings.Log("ERROR " + e.Exception);
+            AppDomain.CurrentDomain.UnhandledException += (s, e) => Settings.Log("FATAL " + e.ExceptionObject);
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
             Application.Run(new App(args.Contains("--off")));
@@ -253,17 +258,28 @@ namespace DualAudio
             try { return string.IsNullOrEmpty(id) ? null : Devices.GetDevice(id); } catch { return null; }
         }
 
-        public string Name(string id) => Device(id)?.FriendlyName ?? "(not connected)";
+        public string Name(string id) => SafeName(Device(id)) ?? "(not connected)";
+
+        // An endpoint that Windows is busy switching can throw on any property read.
+        public static string SafeName(MMDevice d)
+        {
+            try { return d?.FriendlyName; } catch { return null; }
+        }
+
+        public static string SafeId(MMDevice d)
+        {
+            try { return d?.ID; } catch { return null; }
+        }
 
         MMDevice PickTarget(string defaultId)
         {
-            var outs = Outputs().Where(d => d.ID != defaultId).ToArray();
-            var t = outs.FirstOrDefault(d => d.ID == S.TargetId);
+            var outs = Outputs().Where(d => SafeId(d) is string id && id != defaultId).ToArray();
+            var t = outs.FirstOrDefault(d => SafeId(d) == S.TargetId);
             // First run: guess the other pair of headphones (skip streaming, HDMI and hands-free sinks).
             if (t == null && string.IsNullOrEmpty(S.TargetId))
             {
-                var real = outs.Where(d => !Regex.IsMatch(d.FriendlyName ?? "", "Steam|NVIDIA|HDMI|Display|Hands-Free|Virtual", RegexOptions.IgnoreCase)).ToArray();
-                t = real.FirstOrDefault(d => Regex.IsMatch(d.FriendlyName ?? "", "Headphone|Headset|Earbud|Buds", RegexOptions.IgnoreCase)) ?? real.FirstOrDefault();
+                var real = outs.Where(d => !Regex.IsMatch(SafeName(d) ?? "", "Steam|NVIDIA|HDMI|Display|Hands-Free|Virtual", RegexOptions.IgnoreCase)).ToArray();
+                t = real.FirstOrDefault(d => Regex.IsMatch(SafeName(d) ?? "", "Headphone|Headset|Earbud|Buds", RegexOptions.IgnoreCase)) ?? real.FirstOrDefault();
             }
             return t;
         }
@@ -274,7 +290,9 @@ namespace DualAudio
             Problem = null;
             var def = DefaultId();
             if (def == null) { Problem = "No Windows default output"; Report(); return; }
-            var target = PickTarget(def);
+            MMDevice target;
+            try { target = PickTarget(def); }
+            catch (Exception ex) { Settings.Log("ERROR picking device: " + ex.Message); target = null; }
             if (target == null)
             {
                 Problem = string.IsNullOrEmpty(S.TargetId) ? "Pick a second device" : "Waiting for " + Name(S.TargetId);
@@ -308,7 +326,7 @@ namespace DualAudio
         {
             WantOn = !WantOn;
             if (WantOn) Start(); else { Stop(); Problem = null; Report(); }
-            tray.ShowBalloonTip(1200, "Dual Audio", Relay != null ? "ON: also playing on " + Name(S.TargetId) : WantOn ? Problem : "OFF", ToolTipIcon.None);
+            tray.ShowBalloonTip(1200, "Dual Audio", Relay != null ? "ON: also playing on " + Name(S.TargetId) : WantOn ? (Problem ?? "Waiting") : "OFF", ToolTipIcon.None);
         }
 
         public void SetTarget(string id)
@@ -615,11 +633,14 @@ namespace DualAudio
             filling = true;
             var def = app.DefaultId();
             copyPick.Items.Clear();
-            foreach (var d in app.Outputs().Where(d => d.ID != def))
+            foreach (var d in app.Outputs())
             {
-                var it = new DevItem { Id = d.ID, Name = d.FriendlyName };
+                var id = App.SafeId(d);
+                var name = App.SafeName(d);
+                if (id == null || name == null || id == def) continue;
+                var it = new DevItem { Id = id, Name = name };
                 copyPick.Items.Add(it);
-                if (d.ID == app.S.TargetId) copyPick.SelectedItem = it;
+                if (id == app.S.TargetId) copyPick.SelectedItem = it;
             }
             if (copyPick.SelectedItem == null && !string.IsNullOrEmpty(app.S.TargetId))
             {
@@ -642,7 +663,7 @@ namespace DualAudio
             var defId = app.SourceId ?? app.DefaultId();
             mainDev = app.Device(defId);
             copyDev = app.Device(app.S.TargetId);
-            mainName.Text = mainDev?.FriendlyName ?? "(none)";
+            mainName.Text = App.SafeName(mainDev) ?? "(none)";
             FillDevices();
             try { mainVol.Value = (int)Math.Round((mainDev?.AudioEndpointVolume.MasterVolumeLevelScalar ?? 0) * 100); } catch { }
             try { copyVol.Value = (int)Math.Round((copyDev?.AudioEndpointVolume.MasterVolumeLevelScalar ?? 0) * 100); } catch { }
@@ -666,7 +687,7 @@ namespace DualAudio
             try { copyMeter.Push(app.Relay != null ? copyDev?.AudioMeterInformation.MasterPeakValue ?? 0 : 0); } catch { copyMeter.Push(0); }
             if (++pollCount % 10 != 0) return;
             if (app.Relay != null)
-                detail.Text = "Copying to " + (copyDev?.FriendlyName ?? "?") + "\nIn buffer " + app.Relay.BufferedMs + " ms  ·  dropouts " + app.Relay.Dropouts;
+                detail.Text = "Copying to " + (App.SafeName(copyDev) ?? "?") + "\nIn buffer " + app.Relay.BufferedMs + " ms  ·  dropouts " + app.Relay.Dropouts;
             else
                 detail.Text = app.Problem ?? "Click the button to play on both outputs";
             // keep the volume sliders in step with changes made elsewhere (keyboard keys, Windows mixer)

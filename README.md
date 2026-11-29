@@ -4,7 +4,7 @@
 
 <p align="center">
   <a href="https://devbox.tail20cc8f.ts.net/apps/#app=dual-audio"><img alt="Download for Windows" src="https://img.shields.io/badge/Download-Windows%20x64-3ddc84?style=for-the-badge&logo=windows&logoColor=white"></a>
-  <img alt="Version" src="https://img.shields.io/badge/version-1.1.2-2b8aff?style=for-the-badge">
+  <img alt="Version" src="https://img.shields.io/badge/version-1.1.3-2b8aff?style=for-the-badge">
   <img alt="No admin" src="https://img.shields.io/badge/admin-not%20needed-8c93a3?style=for-the-badge">
   <img alt=".NET 8" src="https://img.shields.io/badge/.NET-8-512bd4?style=for-the-badge&logo=dotnet&logoColor=white">
 </p>
@@ -73,7 +73,7 @@ Dual Audio listens to the default output with **WASAPI loopback** (the same thin
 
 | | |
 |:-:|:--|
-| **1** | [Download `DualAudio-1.1.2-windows-x64.exe`](https://devbox.tail20cc8f.ts.net/apps/#app=dual-audio). It's one file, nothing to install. |
+| **1** | [Download `DualAudio-1.1.3-windows-x64.exe`](https://devbox.tail20cc8f.ts.net/apps/#app=dual-audio). It's one file, nothing to install. |
 | **2** | Run it. If Windows says *"Windows protected your PC"*, click **More info â†’ Run anyway** (the app isn't code-signed). |
 | **3** | Set your main headphones as the Windows default output, then pick the second pair under **COPY**. |
 | **4** | Press the big button. Both meters move, and you're done. ðŸŽ® |
